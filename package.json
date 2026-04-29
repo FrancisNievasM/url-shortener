@@ -1,0 +1,21 @@
+{
+  "name": "url-shortener",
+  "version": "1.0.0",
+  "description": "A fast URL shortener with analytics, REST API and a web UI — built with vanilla Node.js",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "shorten": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "cli": "node src/cli.js"
+  },
+  "keywords": ["url-shortener", "nodejs", "rest-api", "cli"],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

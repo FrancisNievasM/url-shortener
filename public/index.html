@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #7c6af7;
+      --accent-glow: rgba(124, 106, 247, 0.25);
+      --green: #3dd68c;
+      --red: #f87171;
+      --text: #e2e2ef;
+      --muted: #666680;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.4;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .logo {
+      font-family: var(--mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+    .logo span { color: var(--accent); }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 0.4rem;
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]::placeholder { color: var(--muted); }
+
+    .input-code {
+      width: 130px;
+      flex: none;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, box-shadow 0.2s;
+    }
+    button:hover { opacity: 0.85; box-shadow: 0 0 20px var(--accent-glow); }
+    button:active { opacity: 0.7; }
+    button.danger { background: var(--red); }
+
+    .result {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      display: none;
+    }
+    .result.success { background: rgba(61,214,140,0.1); border: 1px solid rgba(61,214,140,0.3); color: var(--green); }
+    .result.error   { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      font-size: 0.7rem;
+      margin-left: 0.5rem;
+      border-radius: 4px;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--accent); box-shadow: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid rgba(30,30,46,0.5);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .code-badge {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .url-cell {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .clicks {
+      font-family: var(--mono);
+      color: var(--green);
+      font-size: 0.85rem;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid rgba(248,113,113,0.3);
+      color: var(--red);
+      padding: 0.25rem 0.6rem;
+      font-size: 0.7rem;
+      border-radius: 4px;
+    }
+    .del-btn:hover { background: rgba(248,113,113,0.1); box-shadow: none; }
+
+    .empty { text-align: center; color: var(--muted); padding: 2rem; font-size: 0.85rem; }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="container">
+    <header>
+      <div class="logo">url<span>/</span>shorten</div>
+      <p class="tagline">Zero dependencies. Pure Node.js.</p>
+    </header>
+
+    <div class="card">
+      <div class="card-title">// Shorten a URL</div>
+      <div class="row">
+        <input type="text" id="urlInput" placeholder="https://example.com/very/long/url" />
+        <input type="text" id="codeInput" class="input-code" placeholder="custom-code" />
+        <button onclick="shorten()">Shorten</button>
+      </div>
+      <div id="result" class="result"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">// Active links</div>
+      <div id="links-container">
+        <div class="empty">Loading...</div>
+      </div>
+    </div>
+
+    <footer>built with Node.js &mdash; no npm install required</footer>
+  </div>
+
+  <script>
+    const BASE = window.location.origin;
+
+    async function shorten() {
+      const url = document.getElementById('urlInput').value.trim();
+      const code = document.getElementById('codeInput').value.trim();
+      const result = document.getElementById('result');
+
+      if (!url) return showResult('Please enter a URL', false);
+
+      const body = { url };
+      if (code) body.code = code;
+
+      try {
+        const res = await fetch(`${BASE}/api/links`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) return showResult(data.error, false);
+
+        showResult(`✔ ${data.shortUrl} <button class="copy-btn" onclick="copy('${data.shortUrl}')">copy</button>`, true);
+        document.getElementById('urlInput').value = '';
+        document.getElementById('codeInput').value = '';
+        loadLinks();
+      } catch (e) {
+        showResult('Server error', false);
+      }
+    }
+
+    function showResult(msg, ok) {
+      const el = document.getElementById('result');
+      el.innerHTML = msg;
+      el.className = `result ${ok ? 'success' : 'error'}`;
+      el.style.display = 'block';
+    }
+
+    async function loadLinks() {
+      const container = document.getElementById('links-container');
+      try {
+        const res = await fetch(`${BASE}/api/links`);
+        const data = await res.json();
+        if (data.links.length === 0) {
+          container.innerHTML = '<div class="empty">No links yet. Shorten something! 👆</div>';
+          return;
+        }
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Target URL</th>
+                <th>Clicks</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.links.map(l => `
+                <tr>
+                  <td>
+                    <a href="${BASE}/${l.code}" target="_blank" style="text-decoration:none">
+                      <span class="code-badge">${l.code}</span>
+                    </a>
+                  </td>
+                  <td class="url-cell" title="${l.url}">${l.url}</td>
+                  <td class="clicks">${l.clicks}</td>
+                  <td>
+                    <button class="del-btn" onclick="deleteLink('${l.code}')">delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      } catch {
+        container.innerHTML = '<div class="empty">Could not load links.</div>';
+      }
+    }
+
+    async function deleteLink(code) {
+      if (!confirm(`Delete "/${code}"?`)) return;
+      await fetch(`${BASE}/api/links/${code}`, { method: 'DELETE' });
+      loadLinks();
+    }
+
+    function copy(text) {
+      navigator.clipboard.writeText(text).then(() => alert('Copied!'));
+    }
+
+    document.getElementById('urlInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') shorten();
+    });
+
+    loadLinks();
+    setInterval(loadLinks, 3000);
+  </script>
+</body>
+</html>
