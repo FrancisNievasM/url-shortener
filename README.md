@@ -27,7 +27,7 @@ Comes with a REST API, a web UI, and an interactive CLI, all powered by Node's s
 **Requirements:** Node.js 18 or higher — check with `node --version`.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/url-shortener.git
+git clone https://github.com/FrancisNievasM/url-shortener.git
 cd url-shortener
 node src/server.js
 ```
